@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Enquiries | Yogi Realty{% endblock %}
+{% block content %}
+<section class="admin-page">
+  <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+    <div><span class="eyebrow">Customer management</span><h1>Customer Enquiries</h1><p class="text-muted mb-0">Review consultation requests and track follow-ups.</p></div>
+    <div class="d-flex gap-2"><a class="btn btn-outline-teal" href="{{ url_for('admin.export_inquiries') }}"><i class="bi bi-download"></i> Export CSV</a><a class="btn btn-outline-teal" href="{{ url_for('admin.dashboard') }}">Dashboard</a></div>
+  </div>
+  <form method="GET" class="admin-filter mb-4"><div class="row g-2"><div class="col-md-6"><input class="form-control" name="search" value="{{ search }}" placeholder="Search name, phone or email"></div><div class="col-md-3"><select class="form-select" name="status"><option value="">All statuses</option>{% for st in ['New','Contacted','Closed'] %}<option value="{{ st }}" {{ 'selected' if selected_status==st }}>{{ st }}</option>{% endfor %}</select></div><div class="col-md-3 d-flex gap-2"><button class="btn btn-gold flex-grow-1">Filter</button><a class="btn btn-outline-secondary" href="{{ url_for('admin.inquiries') }}">Reset</a></div></div></form>
+  <div class="admin-table-wrap table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Customer</th><th>Contact</th><th>Requirement</th><th>Message</th><th>Status</th><th>Update</th><th></th></tr></thead><tbody>
+  {% for i in inquiries %}<tr><td><strong>{{ i.full_name }}</strong><small class="d-block text-muted">{{ i.created_at.strftime('%d %b %Y, %I:%M %p') }}</small></td><td>{{ i.phone }}<small class="d-block text-muted">{{ i.email }}</small></td><td>{{ i.service.name if i.service else 'General' }}</td><td class="message-cell">{{ i.message }}</td><td><span class="status-pill status-{{ i.status|lower }}">{{ i.status }}</span></td><td><form method="POST" action="{{ url_for('admin.inquiry_status', inquiry_id=i.id) }}" class="d-flex gap-1"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><select class="form-select form-select-sm" name="status" aria-label="Inquiry status">{% for st in ['New','Contacted','Closed'] %}<option value="{{ st }}" {{ 'selected' if i.status==st }}>{{ st }}</option>{% endfor %}</select><button class="btn btn-sm btn-gold">Save</button></form></td><td><form method="POST" action="{{ url_for('admin.delete_inquiry', inquiry_id=i.id) }}" onsubmit="return confirm('Permanently delete this enquiry?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-danger" title="Delete enquiry"><i class="bi bi-trash"></i></button></form></td></tr>
+  {% else %}<tr><td colspan="7" class="text-center py-5"><i class="bi bi-inbox fs-2 d-block mb-2 text-muted"></i>No enquiries match your filters.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

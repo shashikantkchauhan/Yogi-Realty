@@ -1,0 +1,103 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Property | Yogi Realty{% endblock %}
+
+{% block content %}
+
+<section class="section-pad">
+    <div class="container">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <span class="eyebrow">Management</span>
+                <h1>Edit Property</h1>
+            </div>
+
+            <a href="{{ url_for('admin.properties') }}"
+               class="btn btn-outline-teal">
+                Back to Properties
+            </a>
+        </div>
+
+        <form method="POST" class="contact-form">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <label class="form-label">Project Title</label>
+                    <input type="text"
+                           class="form-control"
+                           name="title"
+                           value="{{ property.title }}"
+                           required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Location</label>
+                    <input type="text"
+                           class="form-control"
+                           name="location"
+                           value="{{ property.location }}"
+                           required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Property Type</label>
+                    <input type="text"
+                           class="form-control"
+                           name="property_type"
+                           value="{{ property.property_type }}"
+                           required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Status</label>
+
+                    <select class="form-select" name="status">
+                        {% for status in ['Available', 'Under Development', 'Completed', 'Sold'] %}
+                            <option value="{{ status }}"
+                                {% if property.status == status %}selected{% endif %}>
+                                {{ status }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">Image Path</label>
+                    <input type="text"
+                           class="form-control"
+                           name="image"
+                           value="{{ property.image }}">
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-control"
+                              name="description"
+                              rows="5"
+                              required>{{ property.description }}</textarea>
+                </div>
+
+                <div class="col-12 d-flex gap-2">
+                    <button type="submit" class="btn btn-gold">
+                        Save Changes
+                    </button>
+
+                    <a href="{{ url_for('admin.properties') }}"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+                </div>
+
+            </div>
+        </form>
+
+    </div>
+</section>
+
+{% endblock %}

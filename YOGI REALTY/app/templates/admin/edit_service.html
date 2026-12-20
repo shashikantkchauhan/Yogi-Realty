@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Service | Yogi Realty{% endblock %}
+
+{% block content %}
+<section class="section-pad">
+    <div class="container">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <span class="eyebrow">Management</span>
+                <h1>Edit Service</h1>
+                <p class="text-muted">Update your service details.</p>
+            </div>
+
+            <a href="{{ url_for('admin.services') }}"
+               class="btn btn-outline-secondary">
+                Back to Services
+            </a>
+        </div>
+
+        <div class="card border-0 shadow-sm p-4">
+            <form method="POST">
+
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="mb-3">
+                    <label class="form-label">Service Name</label>
+                    <input type="text"
+                           name="name"
+                           class="form-control"
+                           value="{{ service.name }}"
+                           required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Description</label>
+                    <textarea name="description"
+                              class="form-control"
+                              rows="5"
+                              required>{{ service.description }}</textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Bootstrap Icon Class</label>
+                    <input type="text"
+                           name="icon"
+                           class="form-control"
+                           value="{{ service.icon or 'bi-building' }}"
+                           placeholder="bi-building">
+                    <small class="text-muted">
+                        Example: bi-building, bi-house, bi-clipboard-check
+                    </small>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">Service Status</label>
+                    <select name="is_active" class="form-select">
+                        <option value="1"
+                            {% if service.is_active %}selected{% endif %}>
+                            Active
+                        </option>
+                        <option value="0"
+                            {% if not service.is_active %}selected{% endif %}>
+                            Inactive
+                        </option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Update Service
+                </button>
+
+            </form>
+        </div>
+
+    </div>
+</section>
+{% endblock %}

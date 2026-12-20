@@ -1,0 +1,207 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Properties | Yogi Realty{% endblock %}
+
+{% block content %}
+
+<section class="section-pad">
+    <div class="container">
+
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+            <div>
+                <span class="eyebrow">Management</span>
+                <h1>Properties & Projects</h1>
+                <p class="text-muted">Manage your real estate listings.</p>
+            </div>
+
+            <a href="{{ url_for('admin.dashboard') }}"
+               class="btn btn-outline-teal">
+                Back to Dashboard
+            </a>
+        </div>
+
+        <!-- Add Property -->
+        <form method="POST" class="contact-form mb-5">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <h2 class="h4 mb-3">Add New Property</h2>
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <label class="form-label">Project Title</label>
+                    <input class="form-control"
+                           name="title"
+                           placeholder="Enter project title"
+                           required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Location</label>
+                    <input class="form-control"
+                           name="location"
+                           placeholder="Enter location"
+                           required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Property Type</label>
+                    <select class="form-select"
+                            name="property_type"
+                            required>
+                        <option value="">Select type</option>
+                        <option>Residential</option>
+                        <option>Commercial</option>
+                        <option>Industrial</option>
+                        <option>Land</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Status</label>
+                    <select class="form-select" name="status">
+                        <option>Available</option>
+                        <option>Under Development</option>
+                        <option>Completed</option>
+                        <option>Sold</option>
+                    </select>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">Image Path</label>
+                    <input class="form-control"
+                           name="image"
+                           value="images/building-1.jpg"
+                           placeholder="images/building-1.jpg">
+                    <small class="text-muted">
+                        Enter an image path relative to your static folder.
+                    </small>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-control"
+                              name="description"
+                              rows="4"
+                              placeholder="Describe the property"
+                              required></textarea>
+                </div>
+
+                <div class="col-12">
+                    <button type="submit" class="btn btn-gold">
+                        Add Property
+                    </button>
+                </div>
+
+            </div>
+        </form>
+
+        <!-- Search -->
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+
+            <h2 class="h4 mb-0">All Properties</h2>
+
+            <form method="GET" class="d-flex gap-2">
+
+                <input type="text"
+                       name="search"
+                       class="form-control"
+                       placeholder="Search properties..."
+                       value="{{ search|default('') }}">
+
+                <button class="btn btn-outline-teal">
+                    Search
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- Property Table -->
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Project</th>
+                        <th>Location</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for p in properties %}
+
+                    <tr>
+
+                        <td>
+                            <strong>{{ p.title }}</strong>
+                        </td>
+
+                        <td>{{ p.location }}</td>
+
+                        <td>{{ p.property_type }}</td>
+
+                        <td>
+                            <span class="property-status">
+                                {{ p.status }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="d-flex gap-2">
+
+                                <a href="{{ url_for('admin.edit_property', property_id=p.id) }}"
+                                   class="btn btn-sm btn-outline-primary">
+                                    Edit
+                                </a>
+
+                                <form method="POST"
+                                      action="{{ url_for('admin.delete_property', property_id=p.id) }}"
+                                      onsubmit="return confirm('Are you sure you want to delete this property?')">
+
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token() }}">
+
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-danger">
+                                        Delete
+                                    </button>
+
+                                </form>
+
+                            </div>
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="5" class="text-center py-4">
+                            No properties found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}
